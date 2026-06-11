@@ -1,5 +1,5 @@
 import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from "@headlessui/react";
-import type { ReactNode } from "react";
+import { memo, type ReactNode } from "react";
 interface IProps {
   isOpen: boolean;
   closeModal: () => void;
@@ -44,4 +44,4 @@ const Modal = ({
     </>
   );
 };
-export default Modal;
+export default memo(Modal);

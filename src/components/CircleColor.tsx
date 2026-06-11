@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from "react";
+import { memo, type HTMLAttributes } from "react";
 
 interface IProps extends HTMLAttributes<HTMLSpanElement> {
   color: string;

@@ -10,6 +10,7 @@ import { ChevronUpDownIcon } from "@heroicons/react/16/solid";
 import { CheckIcon } from "@heroicons/react/20/solid";
 import { categories } from "../../data";
 import type { ICategory } from "../../interfaces";
+import { memo } from "react";
 interface IProps {
   selected: ICategory;
   setSelected: (category: ICategory) => void;
@@ -68,4 +69,4 @@ const SelectMenu = ({ selected, setSelected }: IProps) => {
   );
 };
 
-export default SelectMenu;
+export default memo(SelectMenu);

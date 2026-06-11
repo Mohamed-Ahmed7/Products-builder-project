@@ -1,9 +1,11 @@
 import {
   Fragment,
+  useCallback,
   useEffect,
+  useRef,
   useState,
-  type ChangeEvent,
   type FormEvent,
+  type ChangeEvent,
 } from "react";
 import ProductCard from "./components/ProductCard";
 import Button from "./components/ui/Button";
@@ -18,7 +20,7 @@ import CircleColor from "./components/CircleColor";
 import toast, { Toaster } from "react-hot-toast";
 import SelectMenu from "./components/ui/SelectMenu";
 const App = () => {
-  const defultProduct: IProduct = {
+  const defaultProduct: IProduct = {
     title: "",
     description: "",
     imageURL: "",
@@ -30,7 +32,7 @@ const App = () => {
       imageURL: " ",
     },
   };
-  const defultErrors: IErrors = {
+  const defaultErrors: IErrors = {
     title: "",
     description: "",
     imageURL: "",
@@ -38,18 +40,17 @@ const App = () => {
     colors: "",
   };
   // ** STATES
-
   const [products, setProducts] = useState<IProduct[]>(() => {
     const storedProducts = localStorage.getItem("products");
     return storedProducts ? JSON.parse(storedProducts) : productList;
   });
-  const [product, setProduct] = useState<IProduct>(defultProduct);
-  const [productToEdit, setProductToEdit] = useState<IProduct>(defultProduct);
+  const [product, setProduct] = useState<IProduct>(defaultProduct);
+  const [productToEdit, setProductToEdit] = useState<IProduct>(defaultProduct);
   const [productIdxToEdit, setProductIdxToEdit] = useState<number>(0);
   const [isOpenModal, setIsOpenModal] = useState(false);
   const [isOpenEditModal, setIsOpenEditModal] = useState(false);
   const [isOpenConfirmModal, SetIsOpenConfirmModal] = useState(false);
-  const [errors, setErrors] = useState(defultErrors);
+  const [errors, setErrors] = useState(defaultErrors);
   const [tempColors, setTempColors] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState(categories[0]);
   // ** Effects;
@@ -63,46 +64,37 @@ const App = () => {
     }
   }, [isOpenEditModal, productToEdit]);
   // ** Handlers
-  const openModal = () => setIsOpenModal(true);
-  const closeModal = () => setIsOpenModal(false);
-  const openEditModal = () => setIsOpenEditModal(true);
-  const closeEditModal = () => setIsOpenEditModal(false);
-  const openConfirmModal = () => SetIsOpenConfirmModal(true);
-  const closeConfirmModal = () => SetIsOpenConfirmModal(false);
-  const setDefaultErrors = () => setErrors(defultErrors);
+  const openModal = useCallback(() => setIsOpenModal(true), []);
+  const closeModal = useCallback(() => setIsOpenModal(false), []);
+  const openEditModal = useCallback(() => setIsOpenEditModal(true), []);
+  const closeEditModal = useCallback(() => setIsOpenEditModal(false), []);
+  const openConfirmModal = useCallback(() => SetIsOpenConfirmModal(true), []);
+  const closeConfirmModal = useCallback(() => SetIsOpenConfirmModal(false), []);
+  const setDefaultErrors = useCallback(() => setErrors(defaultErrors), []);
   const renderToast = (msg: string) => {
     return toast.success(msg, {
       position: "top-center",
       style: { backgroundColor: "black", color: "white" },
     });
   };
-  const onChangeHandler = (e: ChangeEvent<HTMLInputElement>) => {
+  const onChangeHandler = useCallback((e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setProduct({
-      ...product,
-      [name]: value,
-    });
-    setErrors({
-      ...errors,
-      [name]: "",
-    });
-  };
-  const onChangeEditHandler = (e: ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setProductToEdit({
-      ...productToEdit,
-      [name]: value,
-    });
-    setErrors({
-      ...errors,
-      [name]: "",
-    });
-  };
+    setProduct((prev) => ({ ...prev, [name]: value }));
+    setErrors((prev) => ({ ...prev, [name]: "" }));
+  }, []);
+  const onChangeEditHandler = useCallback(
+    (e: ChangeEvent<HTMLInputElement>) => {
+      const { name, value } = e.target;
+      setProductToEdit((prev) => ({ ...prev, [name]: value }));
+      setErrors((prev) => ({ ...prev, [name]: "" }));
+    },
+    [],
+  );
   const removeProductHandler = () => {
-    const filterdProducts = products.filter(
+    const filteredProducts = products.filter(
       (product) => product.id !== productToEdit.id,
     );
-    setProducts(filterdProducts);
+    setProducts(filteredProducts);
     closeConfirmModal();
     renderToast("Product is Removed");
   };
@@ -135,7 +127,7 @@ const App = () => {
     ]);
     renderToast("Product has been added");
     closeModal();
-    setProduct(defultProduct);
+    setProduct(defaultProduct);
     setTempColors([]);
     setSelectedCategory(categories[0]);
   };
@@ -165,14 +157,11 @@ const App = () => {
     setProducts(updatedProducts);
     renderToast("Product has been Edit");
     closeEditModal();
-    setProductToEdit(defultProduct);
+    setProductToEdit(defaultProduct);
   };
   const onCancel = () => {
     closeModal();
-    setProduct(defultProduct);
-    setTempColors([]);
-    setDefaultErrors();
-    setSelectedCategory(categories[0]);
+    setProduct(defaultProduct);
   };
   // * * * *  Renders
   const renderProductList = products.map((product, idx) => (
@@ -253,7 +242,7 @@ const App = () => {
           onClick={() => {
             openModal();
             setTempColors([]);
-            setErrors(defultErrors);
+            setErrors(defaultErrors);
           }}
         >
           Add New Product
@@ -261,7 +250,7 @@ const App = () => {
       </div>
       {products.length === 0 && (
         <div className="h-125 flex justify-center items-center font-semibold text-2xl">
-          No Products Avilble...
+          No Products Available...
         </div>
       )}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 md:gap-4 p-2 rounded-md m-5">

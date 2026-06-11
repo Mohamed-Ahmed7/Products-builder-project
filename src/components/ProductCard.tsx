@@ -1,3 +1,4 @@
+import { memo } from "react";
 import Image from "../components/Image";
 import type { IProduct } from "../interfaces";
 import { textSlicer } from "../utils/functions";
@@ -78,4 +79,4 @@ const ProductCard = ({
   );
 };
 
-export default ProductCard;
+export default memo(ProductCard);

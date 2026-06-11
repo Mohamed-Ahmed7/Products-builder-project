@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { memo, type ButtonHTMLAttributes, type ReactNode } from "react";
 
 interface IProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   className?: string;
@@ -22,4 +22,4 @@ const Button = ({
   );
 };
 
-export default Button;
+export default memo(Button);
